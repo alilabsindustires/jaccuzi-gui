@@ -16,6 +16,10 @@ static void ui_periodic_refresh_cb(lv_timer_t *t) {
         ui_sanitizeScreen_refresh();
     } else if (act == ui_lightingScreen) {
         ui_lightingScreen_refresh();
+    } else if (act == ui_heaterScreen) {
+        ui_heaterScreen_refresh();
+    } else if (act == ui_jetsPumpsScreen) {
+        ui_jetsPumpsScreen_refresh();
     } else if (act == ui_settingsScreen) {
         ui_settingsScreen_refresh();
     }
@@ -77,6 +81,18 @@ void ui_open_lighting_screen(void) {
     if (!ui_lightingScreen) ui_lightingScreen_screen_init();
     ui_lightingScreen_refresh();
     lv_scr_load_anim(ui_lightingScreen, LV_SCR_LOAD_ANIM_MOVE_LEFT, 180, 0, false);
+}
+
+void ui_open_heater_screen(void) {
+    if (!ui_heaterScreen) ui_heaterScreen_screen_init();
+    ui_heaterScreen_refresh();
+    lv_scr_load_anim(ui_heaterScreen, LV_SCR_LOAD_ANIM_MOVE_LEFT, 180, 0, false);
+}
+
+void ui_open_jets_pumps_screen(void) {
+    if (!ui_jetsPumpsScreen) ui_jetsPumpsScreen_screen_init();
+    ui_jetsPumpsScreen_refresh();
+    lv_scr_load_anim(ui_jetsPumpsScreen, LV_SCR_LOAD_ANIM_MOVE_LEFT, 180, 0, false);
 }
 
 void ui_open_settings_screen(void) {

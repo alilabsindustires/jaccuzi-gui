@@ -208,17 +208,18 @@ static void hw_background_task(void *pvParameters) {
             WiFi.begin(s_pendingSsid, s_pendingPass);
         }
 
-        // 4. Handle async Wi-Fi scan request
+        // 4. Handle Wi-Fi scan request (runs safely on Core 0 without blocking Core 1 GUI)
         if (s_reqWifiScan) {
             s_reqWifiScan = false;
             g_runtime.wifiScanInProgress = true;
+            g_runtime.wifiScanDone = false;
             WiFi.scanDelete();
-            WiFi.scanNetworks(true); // async non-blocking scan
-        }
-
-        if (g_runtime.wifiScanInProgress) {
-            int n = WiFi.scanComplete();
-            if (n >= 0) {
+            if (WiFi.status() != WL_CONNECTED) {
+                WiFi.disconnect(false);
+                vTaskDelay(pdMS_TO_TICKS(120));
+            }
+            int n = WiFi.scanNetworks(false, false);
+            if (n > 0) {
                 int count = min(n, 12);
                 g_runtime.wifiScanCount = count;
                 for (int i = 0; i < count; i++) {
@@ -226,14 +227,12 @@ static void hw_background_task(void *pvParameters) {
                     g_runtime.wifiFoundRssi[i] = (int8_t)WiFi.RSSI(i);
                     g_runtime.wifiFoundOpen[i] = (WiFi.encryptionType(i) == WIFI_AUTH_OPEN);
                 }
-                WiFi.scanDelete();
-                g_runtime.wifiScanInProgress = false;
-                g_runtime.wifiScanDone = true;
-            } else if (n == WIFI_SCAN_FAILED) {
+            } else {
                 g_runtime.wifiScanCount = 0;
-                g_runtime.wifiScanInProgress = false;
-                g_runtime.wifiScanDone = true;
             }
+            WiFi.scanDelete();
+            g_runtime.wifiScanInProgress = false;
+            g_runtime.wifiScanDone = true;
         }
 
         // 5. Handle License Fetch with progress bar updates

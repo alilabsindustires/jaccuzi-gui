@@ -1,6 +1,7 @@
 #include "ui.h"
 #include "ui_theme.h"
 #include "app_state.h"
+#include <stdio.h>
 
 lv_obj_t * ui_lightingScreen = NULL;
 
@@ -39,8 +40,8 @@ void ui_lightingScreen_screen_init(void) {
     ui_lightingScreen = lv_obj_create(NULL);
     ui_style_screen_bg(ui_lightingScreen);
 
-    ui_create_topbar(ui_lightingScreen, "LIGHTING", true, on_back,
-                     NULL, &s_wifiLbl, &s_timeLbl);
+    ui_create_sub_topbar(ui_lightingScreen, "LIGHTING", true, on_back,
+                         NULL, &s_timeLbl, &s_wifiLbl);
 
     // Left: RGB Color Wheel
     s_cw = lv_colorwheel_create(ui_lightingScreen, true);
@@ -117,9 +118,11 @@ void ui_lightingScreen_refresh(void) {
             g_runtime.wifiConnected ? UI_COL_GREEN : UI_COL_MUTED, LV_PART_MAIN);
     }
     if (s_timeLbl) {
-        char dt[32];
+        char dt[24], b[44];
         hw_get_formatted_datetime(dt, sizeof(dt));
-        lv_label_set_text(s_timeLbl, dt);
+        snprintf(b, sizeof(b), "%s | %.1f%s", dt,
+                 app_display_temp(g_runtime.jacuzziCurrentTempC), app_temp_unit_str());
+        lv_label_set_text(s_timeLbl, b);
     }
     if (s_masterSw) {
         if (g_runtime.lightsOn) lv_obj_add_state(s_masterSw, LV_STATE_CHECKED);

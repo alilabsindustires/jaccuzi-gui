@@ -94,8 +94,9 @@ void setup() {
     Serial.printf("[BOOT] Hardware init OK. SN=%s\n", g_runtime.serialNumber);
 
     // 3. Initialize touch BEFORE tft.begin() because XPT2046::begin(spi) calls spi.begin() with no pins!
+    // On ESP32-2432S024R (HW-950) landscape: tft.setRotation(1) matches ts.setRotation(3)
     ts.begin(tft.getSPIinstance());
-    ts.setRotation(1);
+    ts.setRotation(3);
     tft.begin();
     tft.setRotation(1);
     tft.fillScreen(TFT_BLACK);

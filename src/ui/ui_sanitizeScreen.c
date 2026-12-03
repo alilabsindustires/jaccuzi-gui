@@ -36,19 +36,19 @@ void ui_sanitizeScreen_screen_init(void) {
     ui_sanitizeScreen = lv_obj_create(NULL);
     ui_style_screen_bg(ui_sanitizeScreen);
 
-    ui_create_topbar(ui_sanitizeScreen, "SANITIZER", true, on_back,
-                     NULL, &s_wifiLbl, &s_timeLbl);
+    ui_create_sub_topbar(ui_sanitizeScreen, "SANITIZER", true, on_back,
+                         NULL, &s_timeLbl, &s_wifiLbl);
 
-    lv_obj_t *body = ui_create_scroll_body(ui_sanitizeScreen);
+    lv_obj_t *body = ui_create_scroll_body(ui_sanitizeScreen, 28);
 
     // Water chemistry status card
-    lv_obj_t *chemCard = ui_create_card(body, UI_COL_GREEN, 54);
+    lv_obj_t *chemCard = ui_create_card(body, UI_COL_GREEN_BRIGHT, 54);
     lv_obj_t *gfx = lv_obj_create(chemCard);
     lv_obj_remove_style_all(gfx);
     lv_obj_set_size(gfx, 24, 24);
     lv_obj_align(gfx, LV_ALIGN_LEFT_MID, 0, 0);
     lv_obj_clear_flag(gfx, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
-    ui_draw_sanitize_graphic(gfx, UI_COL_GREEN);
+    ui_draw_tile_sanitize(gfx);
 
     s_chemLbl = lv_label_create(chemCard);
     lv_label_set_text(s_chemLbl, "pH: 7.3   ORP: 710 mV   Water: Normal");
@@ -131,9 +131,11 @@ void ui_sanitizeScreen_refresh(void) {
             g_runtime.wifiConnected ? UI_COL_GREEN : UI_COL_MUTED, LV_PART_MAIN);
     }
     if (s_timeLbl) {
-        char dt[32];
+        char dt[24], b[44];
         hw_get_formatted_datetime(dt, sizeof(dt));
-        lv_label_set_text(s_timeLbl, dt);
+        snprintf(b, sizeof(b), "%s | %.1f%s", dt,
+                 app_display_temp(g_runtime.poolCurrentTempC), app_temp_unit_str());
+        lv_label_set_text(s_timeLbl, b);
     }
     if (s_chemLbl) {
         char buf[64];
