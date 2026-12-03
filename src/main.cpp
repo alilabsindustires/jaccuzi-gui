@@ -54,6 +54,12 @@ void my_touchpad_read(lv_indev_drv_t *indev_driver, lv_indev_data_t *data) {
         data->state   = LV_INDEV_STATE_PR;
         data->point.x = constrain(x, 0, SCREEN_WIDTH - 1);
         data->point.y = constrain(y, 0, SCREEN_HEIGHT - 1);
+
+        static uint32_t lastTouchLog = 0;
+        if (millis() - lastTouchLog > 250) {
+            lastTouchLog = millis();
+            Serial.printf("[TOUCH] raw=(%d,%d) -> (%d,%d)\n", p.x, p.y, data->point.x, data->point.y);
+        }
     } else {
         hw_update_raw_touch_sample(0, 0, false);
         data->state = LV_INDEV_STATE_REL;
@@ -94,9 +100,9 @@ void setup() {
     Serial.printf("[BOOT] Hardware init OK. SN=%s\n", g_runtime.serialNumber);
 
     // 3. Initialize touch BEFORE tft.begin() because XPT2046::begin(spi) calls spi.begin() with no pins!
-    // On ESP32-2432S024R (HW-950) landscape: tft.setRotation(1) matches ts.setRotation(3)
+    // HW-950 landscape: tft.setRotation(1) + ts.setRotation(1) with X inverted (3800->200) and Y normal (240->3800)
     ts.begin(tft.getSPIinstance());
-    ts.setRotation(3);
+    ts.setRotation(1);
     tft.begin();
     tft.setRotation(1);
     tft.fillScreen(TFT_BLACK);

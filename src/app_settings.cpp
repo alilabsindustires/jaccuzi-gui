@@ -20,8 +20,8 @@ void app_settings_reset_defaults(void) {
     g_settings.use12Hour        = false;
     g_settings.autoDimming      = false;
     g_settings.manualBrightness = 85;
-    g_settings.touchXMin        = 200;
-    g_settings.touchXMax        = 3800;
+    g_settings.touchXMin        = 3800;
+    g_settings.touchXMax        = 200;
     g_settings.touchYMin        = 240;
     g_settings.touchYMax        = 3800;
     strlcpy(g_settings.licenseKey, "TRIAL-MODE", sizeof(g_settings.licenseKey));
@@ -102,6 +102,14 @@ void app_settings_load(void) {
         g_settings.touchYMin        = prefs.getUShort("t_ymin", g_settings.touchYMin);
         g_settings.touchYMax        = prefs.getUShort("t_ymax", g_settings.touchYMax);
 
+        uint8_t cfgVer = prefs.getUChar("cfg_ver", 0);
+        if (cfgVer < 2) {
+            g_settings.touchXMin = 3800;
+            g_settings.touchXMax = 200;
+            g_settings.touchYMin = 240;
+            g_settings.touchYMax = 3800;
+        }
+
         String lic = prefs.getString("lic_key", g_settings.licenseKey);
         strlcpy(g_settings.licenseKey, lic.c_str(), sizeof(g_settings.licenseKey));
         g_settings.licenseValid     = prefs.getBool("lic_ok", g_settings.licenseValid);
@@ -138,6 +146,7 @@ void app_settings_save(void) {
         prefs.putUShort("t_xmax", g_settings.touchXMax);
         prefs.putUShort("t_ymin", g_settings.touchYMin);
         prefs.putUShort("t_ymax", g_settings.touchYMax);
+        prefs.putUChar("cfg_ver", 2);
         prefs.putString("lic_key", g_settings.licenseKey);
         prefs.putBool("lic_ok", g_settings.licenseValid);
         prefs.end();
